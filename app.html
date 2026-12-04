@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14110d">
+<meta name="description" content="Bíblia católica completa, terço guiado, orações, novenas e pedidos de oração.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Santos Agape — Bíblia e Oração</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: app de uma coluna, leitura no centro, barra de abas fixa embaixo (estilo missal noturno). */
+:root{
+  --noite:#14110d;      /* fundo */
+  --veludo:#1e1913;     /* superfícies */
+  --linha:#3a3023;      /* divisórias */
+  --ouro:#d9b25f;       /* destaque */
+  --ouro-claro:#f0dca6; /* títulos */
+  --pergaminho:#e9e1d1; /* texto */
+  --cinza:#a3998a;      /* secundário */
+  --rubrica:#c0503f;    /* rubricas litúrgicas */
+  --f-titulo:"Cinzel","Trajan Pro",Georgia,serif;
+  --f-texto:"EB Garamond",Garamond,"Times New Roman",serif;
+  --f-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--noite);color:var(--pergaminho);font:18px/1.6 var(--f-texto);margin:0;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--noite)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ouro);outline-offset:2px;border-radius:6px}
+a{color:var(--ouro)}
+.wrap{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px calc(96px + env(safe-area-inset-bottom,0px))}
+header.topo{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--noite);border-bottom:1px solid var(--linha)}
+header.topo .in{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;display:flex;align-items:center;gap:12px;min-height:56px}
+.marca{font-family:var(--f-titulo);letter-spacing:.14em;font-size:14px;color:var(--ouro);text-transform:uppercase}
+.marca b{font-weight:600;color:var(--ouro-claro)}
+.topo h1{font:600 17px/1.2 var(--f-titulo);letter-spacing:.06em;color:var(--ouro-claro);margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voltar{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--ouro);flex:none}
+.voltar:hover{background:var(--veludo)}
+h2{font:600 15px/1.3 var(--f-titulo);letter-spacing:.12em;text-transform:uppercase;color:var(--ouro);margin:28px 0 10px;text-wrap:balance}
+h3{font:600 22px/1.25 var(--f-texto);color:var(--ouro-claro);margin:0;text-wrap:balance}
+.sub{color:var(--cinza);font-size:16px}
+.rubrica{color:var(--rubrica);font-style:italic}
+.ui{font-family:var(--f-ui);font-size:14px}
+
+/* Abas */
+nav.abas{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--veludo);border-top:1px solid var(--linha);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav.abas .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.abas a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 9px;text-decoration:none;color:var(--cinza);font:500 11px/1 var(--f-ui);letter-spacing:.04em}
+nav.abas a svg{width:24px;height:24px}
+nav.abas a[aria-current="page"]{color:var(--ouro)}
+
+/* Bíblia */
+.seg{display:flex;gap:6px;background:var(--veludo);border:1px solid var(--linha);border-radius:999px;padding:4px;margin:8px 0 4px}
+.seg button{flex:1;padding:8px 10px;border-radius:999px;font:500 14px var(--f-ui);color:var(--cinza)}
+.seg button[aria-pressed="true"]{background:var(--ouro);color:var(--noite)}
+.busca{display:flex;gap:8px;margin:12px 0}
+.busca input{flex:1;min-width:0;background:var(--veludo);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;color:var(--pergaminho);font:16px var(--f-ui)}
+.btn{background:var(--ouro);color:var(--noite);border-radius:10px;padding:10px 16px;font:600 14px var(--f-ui)}
+.btn.sec{background:transparent;color:var(--ouro);border:1px solid var(--ouro)}
+.btn:disabled{opacity:.5;cursor:default}
+.continuar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--linha);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--veludo)}
+.continuar span{flex:1;min-width:0}
+.continuar small{display:block;font:12px var(--f-ui);color:var(--cinza);letter-spacing:.08em;text-transform:uppercase}
+.livros{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.livro{display:flex;align-items:baseline;gap:8px;text-align:left;padding:10px 12px;border-radius:8px;border:1px solid transparent}
+.livro:hover{border-color:var(--linha);background:var(--veludo)}
+.livro .ab{font:600 12px var(--f-ui);color:var(--ouro);min-width:34px}
+.livro.off{opacity:.45}
+
+.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.caps button{aspect-ratio:1;border:1px solid var(--linha);border-radius:10px;font:500 16px var(--f-ui);font-variant-numeric:tabular-nums}
+.caps button:hover{border-color:var(--ouro);color:var(--ouro)}
+.leitura{font-size:var(--tam,19px);line-height:1.7;max-width:62ch}
+.leitura .v{border-radius:4px;transition:background .2s}
+.leitura .v sup{font:600 .55em var(--f-ui);color:var(--ouro);margin-right:3px;vertical-align:.5em}
+.leitura .v.sel{background:rgba(217,178,95,.18);outline:1px dashed var(--ouro)}
+.leitura .v.marc{background:rgba(217,178,95,.28)}
+.barra-leitura{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:18px 0}
+.ferr{display:flex;gap:6px;align-items:center}
+.ferr button{border:1px solid var(--linha);border-radius:8px;padding:6px 10px;font:600 14px var(--f-ui);color:var(--cinza)}
+.acao-versiculo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:7;background:var(--ouro-claro);color:var(--noite);border-radius:999px;padding:6px;display:flex;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:calc(100% - 32px)}
+.acao-versiculo button{padding:8px 14px;border-radius:999px;font:600 14px var(--f-ui);color:var(--noite)}
+.acao-versiculo button:hover{background:rgba(0,0,0,.08)}
+.res{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--linha)}
+.res b{font:600 13px var(--f-ui);color:var(--ouro);display:block;margin-bottom:2px}
+.res mark{background:rgba(217,178,95,.3);color:inherit;border-radius:2px}
+.aviso{border:1px solid var(--linha);border-left:3px solid var(--rubrica);border-radius:6px;padding:12px 14px;color:var(--cinza);font-size:16px;margin:16px 0}
+
+/* Terço */
+.hoje{margin:12px 0 4px;color:var(--cinza);font:14px var(--f-ui)}
+.misterio-sel{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.misterio-sel button{border:1px solid var(--linha);border-radius:10px;padding:10px 12px;text-align:left}
+.misterio-sel button small{display:block;font:12px var(--f-ui);color:var(--cinza)}
+.misterio-sel button[aria-pressed="true"]{border-color:var(--ouro);background:var(--veludo)}
+.passo{min-height:300px;display:flex;flex-direction:column;gap:14px;padding:22px 0 8px}
+.passo .eyebrow{font:600 12px var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--ouro)}
+.passo .oracao{font-size:20px;line-height:1.65;white-space:pre-line}
+.contas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
+.conta{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ouro);transition:background .2s,transform .2s}
+.conta.ok{background:var(--ouro)}
+.conta.atual{transform:scale(1.35);box-shadow:0 0 0 4px rgba(217,178,95,.2)}
+.conta.grande{width:20px;height:20px;border-radius:5px;transform:rotate(45deg)}
+.conta.grande.atual{transform:rotate(45deg) scale(1.3)}
+.nav-terco{display:flex;gap:10px;position:sticky;bottom:calc(72px + env(safe-area-inset-bottom,0px));padding-block:12px;background:linear-gradient(transparent,var(--noite) 30%)}
+.nav-terco .btn{flex:1;padding:14px}
+.progresso{height:3px;background:var(--linha);border-radius:2px;overflow:hidden}
+.progresso i{display:block;height:100%;background:var(--ouro);transition:width .3s}
+.dezena-tit{font-family:var(--f-texto);font-size:22px;color:var(--ouro-claro);font-weight:600}
+
+/* Orações */
+.lista{display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 0;border-bottom:1px solid var(--linha)}
+.item span{flex:1;min-width:0}
+.item small{display:block;color:var(--cinza);font:13px var(--f-ui);margin-top:2px}
+.item svg{color:var(--cinza);flex:none}
+.texto-oracao{font-size:21px;line-height:1.7;white-space:pre-line;max-width:60ch;margin-top:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button{border:1px solid var(--linha);border-radius:999px;padding:6px 12px;font:500 13px var(--f-ui);color:var(--cinza)}
+.chips button[aria-pressed="true"]{border-color:var(--ouro);color:var(--ouro)}
+.dias{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:14px 0}
+.dias button{aspect-ratio:1;border:1px solid var(--linha);border-radius:8px;font:600 14px var(--f-ui);font-variant-numeric:tabular-nums}
+.dias button.feito{background:var(--ouro);color:var(--noite);border-color:var(--ouro)}
+.dias button[aria-pressed="true"]{outline:2px solid var(--ouro-claro);outline-offset:1px}
+.bloco{border-top:1px solid var(--linha);padding-top:14px;margin-top:14px}
+
+/* Pedidos */
+.form-pedido{display:flex;flex-direction:column;gap:10px;background:var(--veludo);border:1px solid var(--linha);border-radius:14px;padding:14px}
+.form-pedido textarea,.form-pedido input{width:100%;background:var(--noite);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;color:var(--pergaminho);font:16px/1.5 var(--f-ui);resize:vertical}
+.form-pedido .linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.form-pedido .linha input{flex:1;min-width:140px}
+.pedido{padding:16px 0;border-bottom:1px solid var(--linha);display:flex;flex-direction:column;gap:8px}
+.pedido p{margin:0;font-size:19px;line-height:1.55;overflow-wrap:anywhere}
+.pedido .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:13px var(--f-ui);color:var(--cinza)}
+.rezei{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--linha);border-radius:999px;padding:6px 12px;font:600 13px var(--f-ui);color:var(--ouro)}
+.rezei[aria-pressed="true"]{background:var(--ouro);color:var(--noite);border-color:var(--ouro)}
+.apagar{font:13px var(--f-ui);color:var(--cinza);text-decoration:underline;margin-left:auto}
+.estado{color:var(--cinza);font:15px var(--f-ui);padding:20px 0;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ouro-claro);color:var(--noite);font:600 14px var(--f-ui);padding:10px 16px;border-radius:10px;z-index:9;max-width:calc(100% - 32px)}
+.vazio{text-align:center;padding:24px 8px;color:var(--cinza)}
+.vazio svg{color:var(--ouro);opacity:.7}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<header class="topo"><div class="in">
+  <button class="voltar" id="voltar" hidden aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 id="titulo"><span class="marca"><b>Santos</b> Agape</span></h1>
+</div></header>
+
+<main class="wrap" id="tela"></main>
+
+<nav class="abas" aria-label="Seções"><div class="in">
+  <a href="./" data-aba="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Hoje</a>
+  <a href="#biblia" data-aba="biblia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M12 7v6M9.5 9.2h5"/></svg>Bíblia</a>
+  <a href="#terco" data-aba="terco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="5.5" stroke-dasharray="1.6 2.2"/><path d="M12 13.5v3M12 16.5v5M10 18.5h4"/></svg>Terço</a>
+  <a href="#oracoes" data-aba="oracoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3c-1 2-3 5-3 9v8M12 3c1 2 3 5 3 9v8"/><path d="M7 20h10"/></svg>Orações</a>
+  <a href="#pedidos" data-aba="pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>Pedidos</a>
+</div></nav>
+
+<script src="livros.js"></script>
+<script src="oracoes.js"></script>
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const tela=$("#tela"), titulo=$("#titulo"), voltarBtn=$("#voltar");
+const MARCA='<span class="marca"><b>Santos</b> Agape</span>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem("sa:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("sa:"+k,JSON.stringify(v))}catch(e){}}};
+const seta='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
+let voltarFn=null;
+function cabecalho(t,fn){titulo.innerHTML=t?esc(t):MARCA;voltarFn=fn||null;voltarBtn.hidden=!fn}
+voltarBtn.onclick=()=>voltarFn&&voltarFn();
+function toast(msg){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+async function copiar(txt){try{await navigator.clipboard.writeText(txt);toast("Copiado")}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copiado")}catch(_){toast("Não foi possível copiar")}ta.remove()}}
+
+/* ---------------- BÍBLIA ---------------- */
+let BIB=null, bibP=null;
+function carregarBiblia(){if(!bibP)bibP=fetch("biblia.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>BIB=j);return bibP}
+const bib={test:ls.get("test","AT")};
+function livroPorId(id){return LIVROS.find(l=>l.id===id)}
+
+function telaBiblia(){
+  cabecalho(null);
+  const ult=ls.get("ultimo",null);
+  let h="";
+  if(ult){const l=livroPorId(ult.id);h+=`<button class="continuar" id="cont"><span><small>Continuar lendo</small>${esc(l.n)} ${ult.c}</span>${seta}</button>`}
+  h+=`<form class="busca" id="fbusca" role="search"><input id="q" type="search" placeholder="Buscar na Bíblia (ex.: amor, Jo 3,16)" aria-label="Buscar na Bíblia"><button class="btn" type="submit">Buscar</button></form>`;
+  h+=`<div class="seg" role="group" aria-label="Testamento"><button data-t="AT" aria-pressed="${bib.test==="AT"}">Antigo Testamento</button><button data-t="NT" aria-pressed="${bib.test==="NT"}">Novo Testamento</button></div>`;
+  let g="",aberto=false;
+  LIVROS.filter(l=>l.t===bib.test).forEach(l=>{
+    if(l.g!==g){g=l.g;if(aberto)h+="</div>";h+=`<h2>${esc(g)}</h2><div class="livros">`;aberto=true}
+    h+=`<button class="livro${l.id?"":" off"}" data-l="${l.n}"><span class="ab">${l.a}</span><span class="n">${esc(l.n)}</span></button>`;
+  });
+  if(aberto)h+="</div>";
+  if(bib.test==="AT")h+=`<p class="aviso">As partes gregas de Ester (cap. 10–16) e de Daniel (cap. 3,24-90, 13 e 14) ainda não estão incluídas.</p>`;
+  tela.innerHTML=h;
+  $("#cont")&&($("#cont").onclick=()=>abrirCap(ult.id,ult.c));
+  tela.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{bib.test=b.dataset.t;ls.set("test",bib.test);telaBiblia()});
+  tela.querySelectorAll(".livro").forEach(b=>b.onclick=()=>{const l=LIVROS.find(x=>x.n===b.dataset.l);l.id?telaCaps(l):toast(l.n+" ainda não tem texto disponível")});
+  $("#fbusca").onsubmit=e=>{e.preventDefault();const q=$("#q").value.trim();if(q)buscar(q)};
+}
+function aguardando(){tela.innerHTML='<p class="estado">Abrindo a Bíblia…</p>'}
+function falhaBiblia(){tela.innerHTML='<p class="estado">Não foi possível carregar o texto da Bíblia. Verifique a conexão e abra a aba de novo.</p>';bibP=null}
+async function telaCaps(l){
+  cabecalho(l.n,telaBiblia);aguardando();
+  try{await carregarBiblia()}catch(e){return falhaBiblia()}
+  const n=BIB[l.id].length;
+  let h=`<h2>Capítulos</h2><div class="caps">`;for(let i=1;i<=n;i++)h+=`<button data-c="${i}">${i}</button>`;
+  tela.innerHTML=h+"</div>";window.scrollTo(0,0);
+  tela.querySelectorAll(".caps button").forEach(b=>b.onclick=()=>abrirCap(l.id,+b.dataset.c));
+}
+let selV=new Set();
+async function abrirCap(id,c,destacar){
+  const l=livroPorId(id);cabecalho(`${l.n} ${c}`,()=>telaCaps(l));aguardando();
+  try{await carregarBiblia()}catch(e){return falhaBiblia()}
+  ls.set("ultimo",{id,c});selV=new Set();
+  const vs=BIB[id][c-1], tot=BIB[id].length, marc=ls.get("marc",{});
+  const tam=ls.get("tam",19);
+  let h=`<div class="barra-leitura"><span class="sub ui">${vs.length} versículos</span><div class="ferr"><button id="menos" aria-label="Diminuir letra">A−</button><button id="mais" aria-label="Aumentar letra">A+</button></div></div>`;
+  h+=`<div class="leitura" id="leit" style="--tam:${tam}px">`+vs.map((t,i)=>t===""?"":`<span class="v${marc[`${id}.${c}.${i+1}`]?" marc":""}" data-v="${i+1}" id="v${i+1}"><sup>${i+1}</sup>${esc(t)}</span> `).join("")+`</div>`;
+  h+=`<div class="barra-leitura"><button class="btn sec" id="ant" ${c<=1?"disabled":""}>‹ Capítulo ${c-1||""}</button><button class="btn sec" id="prox" ${c>=tot?"disabled":""}>Capítulo ${c<tot?c+1:""} ›</button></div>`;
+  h+=`<p class="sub ui" style="font-size:12px">Texto bíblico: Bíblia Portuguesa Mundial (domínio público).</p>`;
+  tela.innerHTML=h;
+  const leit=$("#leit");
+  $("#menos").onclick=()=>{const t=Math.max(15,ls.get("tam",19)-1);ls.set("tam",t);leit.style.setProperty("--tam",t+"px")};
+  $("#mais").onclick=()=>{const t=Math.min(28,ls.get("tam",19)+1);ls.set("tam",t);leit.style.setProperty("--tam",t+"px")};
+  $("#ant").onclick=()=>abrirCap(id,c-1);$("#prox").onclick=()=>abrirCap(id,c+1);
+  leit.onclick=e=>{const v=e.target.closest(".v");if(!v)return;const n=+v.dataset.v;selV.has(n)?selV.delete(n):selV.add(n);v.classList.toggle("sel");barraAcao(id,c)};
+  if(destacar){const el=$("#v"+destacar);if(el){el.classList.add("sel");selV.add(destacar);barraAcao(id,c);el.scrollIntoView({block:"center"})}}else window.scrollTo(0,0);
+}
+function barraAcao(id,c){
+  let b=$(".acao-versiculo");
+  if(!selV.size){b&&b.remove();return}
+  if(!b){b=document.createElement("div");b.className="acao-versiculo";document.body.appendChild(b)}
+  b.innerHTML=`<button id="bMarcar">Destacar</button><button id="bCopiar">Copiar</button><button id="bLimpar" aria-label="Cancelar seleção">✕</button>`;
+  const ns=[...selV].sort((a,b)=>a-b), l=livroPorId(id);
+  $("#bCopiar").onclick=()=>{const vs=BIB[id][c-1];copiar(ns.map(n=>vs[n-1]).join(" ")+`\n— ${l.a} ${c},${faixa(ns)}`)};
+  $("#bMarcar").onclick=()=>{const m=ls.get("marc",{});const all=ns.every(n=>m[`${id}.${c}.${n}`]);ns.forEach(n=>{const k=`${id}.${c}.${n}`;all?delete m[k]:m[k]=1;$("#v"+n).classList.toggle("marc",!all)});ls.set("marc",m);limpar()};
+  $("#bLimpar").onclick=limpar;
+  function limpar(){selV.clear();tela.querySelectorAll(".v.sel").forEach(v=>v.classList.remove("sel"));b.remove()}
+}
+function faixa(ns){const out=[];let i=0;while(i<ns.length){let j=i;while(j+1<ns.length&&ns[j+1]===ns[j]+1)j++;out.push(i===j?ns[i]:ns[i]+"-"+ns[j]);i=j+1}return out.join(".")}
+const semAcento=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+async function buscar(q){
+  cabecalho("Busca",telaBiblia);aguardando();
+  try{await carregarBiblia()}catch(e){return falhaBiblia()}
+  // referência direta: "Jo 3,16" ou "João 3"
+  const m=q.match(/^\s*(\d?\s*[A-Za-zÀ-ú]+)\.?\s+(\d+)(?:[,:.](\d+))?\s*$/);
+  if(m){const bruto=m[1].replace(/\s+/g,"").toLowerCase(), k=semAcento(bruto);const l=LIVROS.find(x=>x.id&&(x.a.toLowerCase()===bruto||x.n.replace(/\s+/g,"").toLowerCase()===bruto))||LIVROS.find(x=>x.id&&(semAcento(x.a)===k||semAcento(x.n.replace(/\s+/g,""))===k));if(l&&BIB[l.id][+m[2]-1])return abrirCap(l.id,+m[2],m[3]?+m[3]:0)}
+  const nq=semAcento(q), res=[];
+  for(const l of LIVROS){if(!l.id)continue;const ch=BIB[l.id];for(let c=0;c<ch.length&&res.length<150;c++)for(let v=0;v<ch[c].length;v++){if(semAcento(ch[c][v]).includes(nq)){res.push([l,c+1,v+1,ch[c][v]]);if(res.length>=150)break}}if(res.length>=150)break}
+  let h=`<p class="sub ui">${res.length?(res.length>=150?"Mais de 150":res.length)+` resultados para “${esc(q)}”`:`Nenhum versículo com “${esc(q)}”. Tente outra palavra.`}</p>`;
+  const re=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig");
+  h+=res.map(([l,c,v,t],i)=>`<button class="res" data-i="${i}"><b>${esc(l.n)} ${c},${v}</b>${esc(t).replace(re,"<mark>$1</mark>")}</button>`).join("");
+  tela.innerHTML=h;window.scrollTo(0,0);
+  tela.querySelectorAll(".res").forEach(b=>b.onclick=()=>{const r=res[+b.dataset.i];abrirCap(r[0].id,r[1],r[2])});
+}
+
+/* ---------------- TERÇO ---------------- */
+const O=ORACOES;
+function montarTerco(chave){
+  const M=MISTERIOS[chave], p=[];
+  p.push({e:"Início",t:"Sinal da Cruz",x:O.sinal.x});
+  p.push({e:"Início",t:"Oferecimento",x:"Divino Jesus, nós vos oferecemos este terço que vamos rezar, contemplando os mistérios da nossa redenção. Concedei-nos, pela intercessão da Virgem Maria, Mãe de Deus e nossa Mãe, as virtudes que nos são necessárias para bem rezá-lo e a graça de ganharmos as indulgências desta santa devoção."});
+  p.push({e:"Início",t:"Creio",x:O.credo.x,g:1});
+  p.push({e:"Início",t:"Pai-Nosso",x:O.painosso.x,g:1});
+  ["fé","esperança","caridade"].forEach((v,i)=>p.push({e:"Início",t:`Ave-Maria · pela ${v}`,x:O.avemaria.x,ini:i}));
+  p.push({e:"Início",t:"Glória",x:O.gloria.x});
+  M.m.forEach((m,d)=>{
+    p.push({e:`${d+1}º mistério`,t:m[0],x:`${m[2]}\n\nLeitura: ${m[1]}`,mist:1,d});
+    p.push({e:`${d+1}º mistério`,t:"Pai-Nosso",x:O.painosso.x,d,g:1});
+    for(let a=0;a<10;a++)p.push({e:`${d+1}º mistério · ${m[0]}`,t:`Ave-Maria ${a+1} de 10`,x:O.avemaria.x,d,a});
+    p.push({e:`${d+1}º mistério`,t:"Glória e Ó meu Jesus",x:O.gloria.x+"\n\n"+O.fatima.x,d});
+  });
+  p.push({e:"Conclusão",t:"Salve Rainha",x:O.salve.x});
+  p.push({e:"Conclusão",t:"Sinal da Cruz",x:"Em nome do Pai, e do Filho, e do Espírito Santo. Amém."});
+  return p;
+}
+let terco={chave:MISTERIO_DO_DIA[new Date().getDay()],i:-1};
+function telaTerco(){
+  if(terco.i>=0)return passoTerco();
+  cabecalho(null);
+  const dia=new Date().toLocaleDateString("pt-BR",{weekday:"long"});
+  let h=`<p class="hoje">Hoje, ${esc(dia)}, a Igreja reza os <b style="color:var(--ouro)">${esc(MISTERIOS[MISTERIO_DO_DIA[new Date().getDay()]].t)}</b>.</p>`;
+  h+=`<div class="misterio-sel" role="group" aria-label="Escolher mistérios">`+Object.entries(MISTERIOS).map(([k,m])=>`<button data-k="${k}" aria-pressed="${k===terco.chave}">${esc(m.t.replace("Mistérios ",""))}<small>${esc(m.d)}</small></button>`).join("")+`</div>`;
+  const M=MISTERIOS[terco.chave];
+  h+=`<h2>${esc(M.t)}</h2><ol class="lista" style="padding:0;list-style:none;margin:0">`+M.m.map((m,i)=>`<li class="item"><span><span class="sub ui" style="font-size:12px">${i+1}º</span> ${esc(m[0])}<small>${esc(m[1])} · ${esc(m[2])}</small></span></li>`).join("")+`</ol>`;
+  const feitos=ls.get("tercos",0);
+  h+=`<div style="margin:22px 0 8px"><button class="btn" id="comecar" style="width:100%;padding:14px;font-size:16px">Rezar o terço guiado</button></div>`;
+  h+=`<p class="sub ui" style="text-align:center">${feitos?`Você já rezou ${feitos} ${feitos===1?"terço":"terços"} aqui.`:"Cerca de 20 minutos. Avance uma oração por vez."}</p>`;
+  tela.innerHTML=h;
+  tela.querySelectorAll(".misterio-sel button").forEach(b=>b.onclick=()=>{terco.chave=b.dataset.k;telaTerco()});
+  $("#comecar").onclick=()=>{terco.i=0;terco.p=montarTerco(terco.chave);passoTerco()};
+}
+function passoTerco(){
+  const P=terco.p, s=P[terco.i];
+  cabecalho(MISTERIOS[terco.chave].t,()=>{terco.i=-1;telaTerco()});
+  let contas="";
+  if(s.d!==undefined){
+    contas=`<div class="contas" aria-label="Contas da dezena"><span class="conta grande${s.g?" atual":(s.a!==undefined||s.t.startsWith("Glória")?" ok":"")}"></span>`;
+    for(let a=0;a<10;a++){const st=s.a===undefined?(s.t.startsWith("Glória")?" ok":""):(a<s.a?" ok":a===s.a?" atual":"");contas+=`<span class="conta${st}"></span>`}
+    contas+="</div>";
+  }else if(s.ini!==undefined){contas=`<div class="contas">`+[0,1,2].map(a=>`<span class="conta${a<s.ini?" ok":a===s.ini?" atual":""}"></span>`).join("")+`</div>`}
+  const pct=Math.round(terco.i/(P.length-1)*100);
+  let h=`<div class="progresso" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`;
+  h+=`<section class="passo" aria-live="polite"><span class="eyebrow">${esc(s.e)}</span>${s.mist?`<div class="dezena-tit">${esc(s.t)}</div>`:`<h3>${esc(s.t)}</h3>`}${contas}<div class="oracao">${esc(s.x)}</div></section>`;
+  const fim=terco.i===P.length-1;
+  h+=`<div class="nav-terco"><button class="btn sec" id="tAnt" ${terco.i===0?"disabled":""}>Voltar</button><button class="btn" id="tProx">${fim?"Concluir":"Próxima"}</button></div>`;
+  tela.innerHTML=h;window.scrollTo(0,0);
+  $("#tAnt").onclick=()=>{terco.i--;passoTerco()};
+  $("#tProx").onclick=()=>{if(fim){ls.set("tercos",ls.get("tercos",0)+1);terco.i=-1;toast("Terço concluído. Que Nossa Senhora interceda por você.");telaTerco()}else{terco.i++;passoTerco()}};
+}
+
+/* ---------------- ORAÇÕES E NOVENAS ---------------- */
+let filtroOr=ls.get("filtroOr","Todas");
+function telaOracoes(){
+  cabecalho(null);
+  const cats=["Todas",...new Set(Object.values(O).map(o=>o.c))];
+  let h=`<h2>Novenas</h2><div class="lista">`+NOVENAS.map(n=>{const f=ls.get("nov:"+n.id,[]);return`<button class="item" data-n="${n.id}"><span>${esc(n.t)}<small>${f.length?`${f.length} de 9 dias rezados`:esc(n.s)}</small></span>${seta}</button>`}).join("")+`</div>`;
+  h+=`<h2>Orações</h2><div class="chips" role="group" aria-label="Filtrar orações">`+cats.map(c=>`<button data-c="${c}" aria-pressed="${c===filtroOr}">${c}</button>`).join("")+`</div><div class="lista">`;
+  h+=Object.entries(O).filter(([,o])=>filtroOr==="Todas"||o.c===filtroOr).map(([k,o])=>`<button class="item" data-o="${k}"><span>${esc(o.t)}<small>${esc(o.c)}</small></span>${seta}</button>`).join("")+`</div>`;
+  tela.innerHTML=h;
+  tela.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{filtroOr=b.dataset.c;ls.set("filtroOr",filtroOr);telaOracoes()});
+  tela.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>telaOracao(b.dataset.o));
+  tela.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>telaNovena(NOVENAS.find(n=>n.id===b.dataset.n)));
+}
+function telaOracao(k){
+  const o=O[k];cabecalho(o.t,telaOracoes);
+  tela.innerHTML=`<p class="eyebrow ui" style="color:var(--ouro);letter-spacing:.14em;text-transform:uppercase;font-size:12px;margin:16px 0 0">${esc(o.c)}</p><div class="texto-oracao">${esc(o.x)}</div><div style="margin-top:24px"><button class="btn sec" id="cp">Copiar oração</button></div>`;
+  $("#cp").onclick=()=>copiar(o.t+"\n\n"+o.x);window.scrollTo(0,0);
+}
+function telaNovena(n,dia){
+  cabecalho(n.t,telaOracoes);
+  const feitos=ls.get("nov:"+n.id,[]);
+  if(dia==null){dia=0;while(dia<8&&feitos.includes(dia))dia++}
+  let h=`<p class="sub" style="margin:12px 0 0">${esc(n.s)}</p><div class="dias" role="group" aria-label="Dias da novena">`;
+  for(let i=0;i<9;i++)h+=`<button data-d="${i}" class="${feitos.includes(i)?"feito":""}" aria-pressed="${i===dia}" aria-label="Dia ${i+1}${feitos.includes(i)?", rezado":""}">${i+1}</button>`;
+  h+=`</div><h3>${dia+1}º dia</h3>`;
+  h+=`<div class="bloco"><p class="rubrica ui" style="font-size:13px;margin:0 0 6px">Oração inicial</p><div class="texto-oracao" style="font-size:19px;margin:0">${esc(n.ini)}</div></div>`;
+  h+=`<div class="bloco"><p class="rubrica ui" style="font-size:13px;margin:0 0 6px">Meditação do dia</p><div class="texto-oracao" style="font-size:19px;margin:0">${esc(n.dias[dia])}</div></div>`;
+  h+=`<div class="bloco"><p class="rubrica ui" style="font-size:13px;margin:0 0 6px">Intenção</p><p style="margin:0">Faça em silêncio o seu pedido.</p></div>`;
+  h+=`<div class="bloco"><p class="rubrica ui" style="font-size:13px;margin:0 0 6px">Para concluir</p><p style="margin:0">${esc(n.fim)}</p></div>`;
+  const ok=feitos.includes(dia);
+  h+=`<div style="margin:24px 0;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="marcarDia">${ok?"Desmarcar este dia":"Marcar dia como rezado"}</button>${feitos.length?`<button class="btn sec" id="reiniciar">Recomeçar novena</button>`:""}</div>`;
+  tela.innerHTML=h;window.scrollTo(0,0);
+  tela.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>telaNovena(n,+b.dataset.d));
+  $("#marcarDia").onclick=()=>{const f=ls.get("nov:"+n.id,[]);const nf=ok?f.filter(x=>x!==dia):[...f,dia];ls.set("nov:"+n.id,nf);if(!ok&&nf.length===9)toast("Novena concluída!");telaNovena(n,ok||dia>=8?dia:dia+1)};
+  $("#reiniciar")&&($("#reiniciar").onclick=()=>{ls.set("nov:"+n.id,[]);telaNovena(n,0)});
+}
+
+/* ---------------- PEDIDOS DE ORAÇÃO (Supabase) ---------------- */
+// Preencha com os dados do projeto Supabase (Settings → API). Use SOMENTE a chave pública
+// "anon"/"publishable" — nunca a "service_role"/"secret".
+const SUPA={url:"",key:""};
+const ped={lista:[],estado:"carregando",timer:null,rezei:ls.get("rezei",[]),denunciei:ls.get("denunciei",[])};
+const supaOk=()=>SUPA.url&&SUPA.key;
+async function supa(path,opt={}){
+  const r=await fetch(SUPA.url.replace(/\/$/,"")+"/rest/v1/"+path,{...opt,headers:{apikey:SUPA.key,Authorization:"Bearer "+SUPA.key,"Content-Type":"application/json",...(opt.headers||{})}});
+  if(!r.ok){const e=new Error("http "+r.status);e.status=r.status;throw e}
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+async function carregarPedidos(){
+  try{
+    ped.lista=await supa("pedidos?select=id,texto,nome,criado,rezas&order=criado.desc&limit=150");
+    ped.estado="ok";
+  }catch(e){ped.estado=ped.lista.length?"ok":"erro"}
+  telaAtual==="pedidos"&&renderPedidos();
+}
+function telaPedidos(){
+  cabecalho(null);
+  if(!supaOk()){ped.estado="desligado";renderPedidos();return}
+  if(!ped.lista.length)ped.estado="carregando";
+  renderPedidos();carregarPedidos();
+  clearInterval(ped.timer);
+  ped.timer=setInterval(()=>{if(telaAtual!=="pedidos"){clearInterval(ped.timer);return}if(!document.hidden)carregarPedidos()},60000);
+}
+function quando(t){const d=(Date.now()-new Date(t).getTime())/6e4;if(d<1)return"agora";if(d<60)return`há ${Math.floor(d)} min`;if(d<1440)return`há ${Math.floor(d/60)} h`;const n=Math.floor(d/1440);return n===1?"ontem":`há ${n} dias`}
+function renderPedidos(){
+  const rascunho=$("#pTexto")?$("#pTexto").value:ls.get("rascunho",""), nome=$("#pNome")?$("#pNome").value:ls.get("nome","");
+  let h="";
+  if(ped.estado==="desligado"){
+    tela.innerHTML=`<div class="vazio"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><p>O mural de pedidos de oração chega em breve.</p></div>`;return;
+  }
+  h+=`<form class="form-pedido" id="fPed"><label for="pTexto" class="ui" style="color:var(--ouro);font-weight:600">Deixe seu pedido de oração</label><textarea id="pTexto" rows="3" maxlength="500" placeholder="Ex.: Pela saúde da minha mãe, que fará uma cirurgia na quinta.">${esc(rascunho)}</textarea><div class="linha"><input id="pNome" maxlength="40" placeholder="Seu primeiro nome (opcional)" value="${esc(nome)}" aria-label="Seu nome"><button class="btn" type="submit">Publicar pedido</button></div><span class="ui" style="color:var(--cinza);font-size:12px">Todos que abrem o app veem o pedido. Não escreva sobrenomes, telefones, endereços nem dados de saúde de outras pessoas. Ao publicar, você concorda com as <a href="politica.html#mural">regras do mural</a>. Os pedidos somem depois de 30 dias.</span></form>`;
+  h+=`<h2>Rezemos uns pelos outros</h2>`;
+  if(ped.estado==="erro")h+=`<p class="estado">O mural não respondeu. Verifique a internet e abra a aba de novo.</p>`;
+  else if(ped.estado==="carregando"&&!ped.lista.length)h+=`<p class="estado">Carregando pedidos…</p>`;
+  if(ped.lista.length){
+    h+=ped.lista.map(p=>{const eu=ped.rezei.includes(p.id), den=ped.denunciei.includes(p.id);
+      return`<article class="pedido"><p>${esc(p.texto)}</p><div class="meta"><span>${esc(p.nome||"Anônimo")} · ${quando(p.criado)}</span><button class="rezei" data-r="${p.id}" aria-pressed="${eu}" ${eu?"disabled":""}>${eu?"Rezei":"Vou rezar"}${p.rezas?` · ${p.rezas}`:""}</button><button class="apagar" data-d="${p.id}" ${den?"disabled":""}>${den?"Denunciado":"Denunciar"}</button></div></article>`}).join("");
+  }else if(ped.estado==="ok")h+=`<div class="vazio"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><p>Nenhum pedido ainda. Escreva o primeiro acima, e quem abrir o app poderá rezar por ele.</p></div>`;
+  const foco=document.activeElement&&document.activeElement.id;
+  tela.innerHTML=h;
+  if(foco&&$("#"+foco))$("#"+foco).focus();
+  $("#pTexto").oninput=e=>ls.set("rascunho",e.target.value);
+  $("#fPed").onsubmit=publicar;
+  tela.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>rezar(+b.dataset.r));
+  tela.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>denunciar(b));
+}
+let enviando=false;
+async function publicar(e){
+  e.preventDefault();if(enviando)return;
+  const texto=$("#pTexto").value.trim(), nome=$("#pNome").value.trim();
+  if(texto.length<3){toast("Escreva o pedido antes de publicar");return}
+  const ult=ls.get("ultimoPedido",0);
+  if(Date.now()-ult<60000){toast("Espere um minuto antes de publicar outro pedido");return}
+  ls.set("nome",nome);enviando=true;
+  try{
+    await supa("pedidos",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({texto,nome})});
+    ls.set("rascunho","");ls.set("ultimoPedido",Date.now());$("#pTexto").value="";toast("Pedido publicado");carregarPedidos();
+  }catch(err){toast("Não foi possível publicar. Tente de novo.")}
+  finally{enviando=false}
+}
+async function rezar(id){
+  if(ped.rezei.includes(id))return;
+  ped.rezei=[...ped.rezei,id].slice(-500);ls.set("rezei",ped.rezei);
+  const p=ped.lista.find(x=>x.id===id);if(p)p.rezas=(p.rezas||0)+1;renderPedidos();
+  try{await supa("rpc/rezar",{method:"POST",body:JSON.stringify({pid:id})})}catch(e){toast("Não foi possível registrar agora")}
+}
+async function denunciar(b){
+  const id=+b.dataset.d;
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toque de novo para denunciar";setTimeout(()=>{if(b.isConnected&&!ped.denunciei.includes(id)){delete b.dataset.ok;b.textContent="Denunciar"}},3000);return}
+  ped.denunciei=[...ped.denunciei,id].slice(-500);ls.set("denunciei",ped.denunciei);
+  try{await supa("rpc/denunciar",{method:"POST",body:JSON.stringify({pid:id})});toast("Obrigado. O pedido será revisado.");carregarPedidos()}
+  catch(e){toast("Não foi possível denunciar agora")}
+}
+
+/* ---------------- ROTAS ---------------- */
+const ROTAS={biblia:telaBiblia,terco:telaTerco,oracoes:telaOracoes,pedidos:telaPedidos};
+let telaAtual="";
+function rotear(){
+  const r=(location.hash||"").slice(1);const k=ROTAS[r]?r:"biblia";
+  const b=$(".acao-versiculo");b&&b.remove();
+  if(k!==telaAtual&&k==="terco")terco.i=-1;
+  telaAtual=k;
+  document.querySelectorAll("nav.abas a").forEach(a=>{if(a.dataset.aba===k)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  ROTAS[k]();window.scrollTo(0,0);
+}
+document.querySelectorAll("nav.abas a[href^='#']").forEach(a=>a.addEventListener("click",e=>{if(location.hash==="#"+a.dataset.aba){e.preventDefault();telaAtual="";rotear()}}));
+addEventListener("hashchange",rotear);
+rotear();
+carregarBiblia().catch(()=>{});
+})();
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
