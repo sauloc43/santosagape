@@ -1,7 +1,7 @@
 // Santos Agape — service worker
 // Páginas: busca na rede primeiro (o Evangelho muda todo dia) e usa a cópia guardada sem internet.
 // Demais arquivos do site (Bíblia, ícones, scripts): usa a cópia guardada e atualiza em segundo plano.
-const VERSAO = "sa-v1";
+const VERSAO = "sa-v2";
 const BASICOS = ["./", "index.html", "app.html", "politica.html", "livros.js", "oracoes.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 

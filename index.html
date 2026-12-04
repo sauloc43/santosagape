@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1b1712">
 <meta name="description" content="Evangelho do dia, versículo e santo do dia, com Bíblia católica completa, terço, orações e pedidos de oração.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Santos Agape">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://santosagape.com.br/">
+<meta property="og:title" content="Deus quer falar com você hoje!">
+<meta property="og:description" content="Toque e leia o Evangelho completo de hoje, o santo do dia e uma reflexão curta.">
+<meta property="og:image" content="https://santosagape.com.br/icons/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Deus quer falar com você hoje! Santos Agape">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -327,6 +338,7 @@
     <p class="gospel-theme" id="gospelTheme">—</p>
     <p class="gospel-summary" id="gospelSummary">—</p>
     <p class="gospel-reflection" id="gospelReflection"></p>
+    <div class="actions"><button class="pill" id="shareBtn">Compartilhar o Evangelho de hoje</button></div>
   </div>
 
   <!-- VERSE CARD -->
@@ -1186,6 +1198,15 @@
   <a href="app.html#oracoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3c-1 2-3 5-3 9v8M12 3c1 2 3 5 3 9v8"/><path d="M7 20h10"/></svg>Orações</a>
   <a href="app.html#pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>Pedidos</a>
 </div></nav>
+<script>
+document.getElementById("shareBtn").addEventListener("click",async()=>{
+  const ref=(document.getElementById("gospelRef").innerText||"").replace("Proclamação do Evangelho segundo ","Evangelho segundo ");
+  const tema=document.getElementById("gospelTheme").innerText||"";
+  const txt="✝️ Deus quer falar com você hoje!\n"+ref+(tema&&tema!=="—"?"\n"+tema:"")+"\n\nLeia o Evangelho completo: https://santosagape.com.br/";
+  if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==="AbortError")return}}
+  location.href="https://wa.me/?text="+encodeURIComponent(txt);
+});
+</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>
