@@ -309,6 +309,11 @@
     to{ opacity:1; transform:translateY(0); }
   }
 
+  [hidden]{display:none!important}
+  .instalar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 4px;padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--ink-bg-2);font-family:'Inter',sans-serif;font-size:14px;color:var(--vellum-dim)}
+  .instalar span{flex:1;min-width:180px}
+  .instalar a,.instalar button.inst{background:var(--gold);color:var(--ink-bg);border:0;border-radius:100px;padding:9px 16px;font:600 13px 'Inter',sans-serif;text-decoration:none;cursor:pointer}
+  .instalar .fechar{background:none;border:0;color:var(--vellum-dim);font-size:20px;line-height:1;cursor:pointer;padding:4px 6px}
   /* Barra de abas do app */
   body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));}
   nav.abas{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink-bg-2);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
@@ -327,6 +332,12 @@
 
   <h1 class="brand">Santos <span>Agape</span></h1>
   <div class="tagline">Palavra do Dia · Santo do Dia</div>
+  <div class="instalar" id="instalarBox" hidden>
+    <span>Tenha o Santos Agape na tela do seu celular, como um app.</span>
+    <button class="inst" id="instalarBtn" hidden>Instalar o app</button>
+    <a href="instalar.html" id="instalarLink">Como instalar</a>
+    <button class="fechar" id="instalarFechar" aria-label="Fechar aviso">×</button>
+  </div>
 
   <div class="streak" id="streakBox"></div>
 
@@ -1207,6 +1218,20 @@ document.getElementById("shareBtn").addEventListener("click",async()=>{
   if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==="AbortError")return}}
   location.href="https://wa.me/?text="+encodeURIComponent(txt);
 });
+</script>
+<script>
+(function(){
+  const box=document.getElementById("instalarBox"), btn=document.getElementById("instalarBtn"), link=document.getElementById("instalarLink");
+  const instalado=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  let fechado=false;try{fechado=localStorage.getItem("sa:instalarFechado")==="1"}catch(e){}
+  if(instalado||fechado)return;
+  box.hidden=false;
+  let pedido=null;
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedido=e;btn.hidden=false;link.hidden=true});
+  btn.onclick=async()=>{if(!pedido)return;pedido.prompt();const r=await pedido.userChoice.catch(()=>({}));pedido=null;if(r.outcome==="accepted")box.hidden=true};
+  addEventListener("appinstalled",()=>{box.hidden=true});
+  document.getElementById("instalarFechar").onclick=()=>{box.hidden=true;try{localStorage.setItem("sa:instalarFechado","1")}catch(e){}};
+})();
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>

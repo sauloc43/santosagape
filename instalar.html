@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1b1712">
+<title>Instalar o Santos Agape</title>
+<meta name="description" content="Passo a passo para instalar o Santos Agape no Android e no iPhone.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Santos Agape">
+<meta property="og:title" content="Como instalar o Santos Agape no celular">
+<meta property="og:description" content="Leva menos de um minuto, no Android ou no iPhone. Gratuito, sem anúncios e sem cadastro.">
+<meta property="og:image" content="https://santosagape.com.br/icons/compartilhar-v2.jpg">
+<meta property="og:url" content="https://santosagape.com.br/instalar.html">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  /* Layout: uma coluna; abas Android/iPhone; passos numerados com o desenho do botão que a pessoa procura. */
+  :root{
+    --bg:#1b1712; --bg2:#241e17; --fg:#ece1c6; --dim:#c9bb9a; --gold:#d9b45a; --rule:#3a3226;
+    --serif:Georgia,"Times New Roman",serif; --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--fg);font:19px/1.6 var(--serif);
+    padding-block:28px 64px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+  main{max-width:620px;margin:0 auto}
+  .topo{display:flex;align-items:center;gap:14px}
+  .topo img{width:56px;height:56px;border-radius:14px;flex:none}
+  h1{font-size:27px;line-height:1.2;color:var(--gold);margin:0;text-wrap:balance}
+  .lead{color:var(--dim);margin:14px 0 20px}
+  .seg{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--rule);border-radius:999px;padding:4px;margin-bottom:8px}
+  .seg button{flex:1;border:0;background:none;color:var(--dim);font:600 15px var(--ui);padding:10px;border-radius:999px;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--gold);color:#1b1712}
+  ol{list-style:none;padding:0;margin:0;counter-reset:p}
+  li{counter-increment:p;display:grid;grid-template-columns:40px 1fr;gap:14px;padding:18px 0;border-bottom:1px solid var(--rule)}
+  li::before{content:counter(p);width:36px;height:36px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);
+    display:grid;place-items:center;font:700 16px var(--ui)}
+  li > div{min-width:0}
+  b{color:var(--fg)}
+  .tecla{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;background:#f3efe6;color:#1b1712;border-radius:8px;
+    padding:2px 9px;font:600 15px var(--ui);white-space:nowrap}
+  .tecla svg{width:18px;height:18px}
+  .dica{color:var(--dim);font-size:16px;margin-top:6px}
+  .btn{display:inline-block;margin-top:10px;background:var(--gold);color:#1b1712;border:0;border-radius:10px;padding:12px 18px;
+    font:700 16px var(--ui);text-decoration:none;cursor:pointer}
+  .ok{background:var(--bg2);border:1px solid var(--rule);border-radius:12px;padding:16px;margin-top:22px;color:var(--dim);font-size:17px}
+  .link{font:600 16px var(--ui);color:var(--gold)}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <div class="topo">
+    <img src="icons/icon-192.png" alt="">
+    <h1>Como instalar o Santos Agape no celular</h1>
+  </div>
+  <p class="lead">Leva menos de um minuto. É gratuito, não tem anúncios e não pede cadastro. Depois de instalado, o ícone fica junto com os outros apps e o Evangelho se atualiza sozinho todo dia.</p>
+
+  <div class="seg" role="group" aria-label="Escolha o seu celular">
+    <button id="bAndroid" aria-pressed="true">Android</button>
+    <button id="bIphone" aria-pressed="false">iPhone</button>
+  </div>
+
+  <section id="android">
+    <ol>
+      <li><div>
+        Toque no link <span class="link">santosagape.com.br</span> que você recebeu.
+        <div class="dica">Se ele abrir dentro do WhatsApp, toque nos três pontinhos <span class="tecla">⋮</span> no canto de cima e escolha <b>Abrir no Chrome</b>.</div>
+      </div></li>
+      <li><div>
+        No Chrome, toque nos três pontinhos <span class="tecla">⋮</span> no canto de cima, à direita.
+        <div class="dica">Se aparecer no site um botão dourado <b>Instalar o app</b>, pode tocar nele direto e pular para o passo 4.</div>
+      </div></li>
+      <li><div>Toque em <span class="tecla">Instalar app</span>. Em alguns celulares, o nome é <span class="tecla">Adicionar à tela inicial</span>.</div></li>
+      <li><div>Confirme tocando em <span class="tecla">Instalar</span>. Pronto: o ícone dourado do Santos Agape aparece na sua tela.</div></li>
+    </ol>
+    <p class="dica">Usa o navegador Samsung Internet? Toque em <span class="tecla">≡</span> embaixo, depois em <b>Adicionar página a</b> e <b>Tela inicial</b>.</p>
+    <button class="btn" id="instalarAgora" hidden>Instalar o app agora</button>
+  </section>
+
+  <section id="iphone" hidden>
+    <ol>
+      <li><div>
+        Toque no link <span class="link">santosagape.com.br</span> que você recebeu.
+        <div class="dica">Se ele abrir dentro do WhatsApp, toque no ícone da bússola ou em <b>Abrir no Safari</b>. A instalação funciona pelo Safari.</div>
+      </div></li>
+      <li><div>No Safari, toque no botão <span class="tecla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>Compartilhar</span> (o quadrado com uma seta para cima), na barra de baixo.</div></li>
+      <li><div>Role a lista para baixo e toque em <span class="tecla">Adicionar à Tela de Início</span>.</div></li>
+      <li><div>Toque em <span class="tecla">Adicionar</span>, no canto de cima. Pronto: o ícone dourado do Santos Agape aparece na sua tela.</div></li>
+    </ol>
+  </section>
+
+  <div class="ok">Ficou alguma dúvida? Responda a mensagem de quem te enviou o link que ajudamos.</div>
+  <p><a class="btn" href="./">Abrir o Santos Agape</a></p>
+</main>
+<script>
+(function(){
+  const and=document.getElementById("android"), ios=document.getElementById("iphone");
+  const bA=document.getElementById("bAndroid"), bI=document.getElementById("bIphone");
+  function mostrar(qual){
+    const i=qual==="iphone"; ios.hidden=!i; and.hidden=i;
+    bI.setAttribute("aria-pressed",i); bA.setAttribute("aria-pressed",!i);
+  }
+  bA.onclick=()=>mostrar("android"); bI.onclick=()=>mostrar("iphone");
+  const ehIphone=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  mostrar(location.hash==="#iphone"||(ehIphone&&location.hash!=="#android")?"iphone":"android");
+  let pedido=null; const btn=document.getElementById("instalarAgora");
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedido=e;btn.hidden=false});
+  btn.onclick=async()=>{if(!pedido)return;pedido.prompt();await pedido.userChoice.catch(()=>{});pedido=null;btn.hidden=true};
+  if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+})();
+</script>
+</body>
+</html>
