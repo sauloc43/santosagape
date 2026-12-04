@@ -1202,7 +1202,8 @@
 document.getElementById("shareBtn").addEventListener("click",async()=>{
   const ref=(document.getElementById("gospelRef").innerText||"").replace("Proclamação do Evangelho segundo ","Evangelho segundo ");
   const tema=document.getElementById("gospelTheme").innerText||"";
-  const txt="✝️ Deus quer falar com você hoje!\n"+ref+(tema&&tema!=="—"?"\n"+tema:"")+"\n\nLeia o Evangelho completo: https://santosagape.com.br/";
+  const n=new Date(), hojeISO=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
+  const txt="✝️ Deus quer falar com você hoje!\n"+ref+(tema&&tema!=="—"?"\n"+tema:"")+"\n\nLeia o Evangelho completo: https://santosagape.com.br/?d="+hojeISO;
   if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==="AbortError")return}}
   location.href="https://wa.me/?text="+encodeURIComponent(txt);
 });
