@@ -23,8 +23,10 @@ export default async (request, context) => {
     if (!info) throw new Error("sem cartão para " + data);
     let html = original;
     const titulo = `Evangelho de hoje: ${info.ref} — ${info.tema}`;
-    const imagem = `${url.origin}/og/${data}.jpg`;
-    const link = `${url.origin}/?d=${data}`;
+    let h = 5381;
+    for (const c of info.ref + info.tema + info.chamariz) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+    const imagem = `${url.origin}/og/${data}.jpg?v=${h.toString(36).slice(0, 5)}`;
+    const link = url.href;
     html = trocarMeta(html, "property", "og:title", titulo);
     html = trocarMeta(html, "property", "og:description", info.chamariz);
     html = trocarMeta(html, "property", "og:image", imagem);
